@@ -7,7 +7,7 @@ name = "microduck-real"
 version = "0.1.0"
 description = "Unofficial Python client for a real microDuck robot: robotd JSON-RPC with the same robot/sim/md names as the studyMicroDuck Playground"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 dependencies = []
 

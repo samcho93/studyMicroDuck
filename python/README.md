@@ -6,7 +6,7 @@
 
 ## 설치
 
-Python 3.9 이상, 외부 의존성 없음(그래프를 그리려면 matplotlib).
+Python 3.10 이상, 외부 의존성 없음(그래프를 그리려면 matplotlib).
 
 ```powershell
 pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"
