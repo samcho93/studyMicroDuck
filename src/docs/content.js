@@ -1132,7 +1132,7 @@ fn slow_sensors(&amp;mut self) -&gt; Result&lt;SlowSensors&gt;;  // 전압, 관�
     title: '9. 이 시뮬레이터의 구조',
     html: `
 <h3>9.1 목표</h3>
-<p>이 웹 시뮬레이터는 브라우저만으로 microDuck 을 공식 자산과 공식 정책 그대로 돌려 보는 것을 목표로 한다. 설계 원칙은 세 가지다. (1) <b>공식 MJCF 와 공식 ONNX 를 수정 없이</b> 쓴다. (2) 정책이 보는 세계를 학습·런타임과 같게 만든다: 같은 물리 주기, 같은 서보 모델(BAM M6), 같은 명령 지연, <code>duck-control</code> 과 바이트 단위로 같은 61차원 관측. (3) 실기에서만 보이던 전기적 현상(배터리 처짐, 서보 전류, 버스 패킷)을 눈으로 볼 수 있게 한다.</p>
+<p>이 강좌의 시뮬레이터는 레슨을 읽다가 그 자리에서 microDuck 을 공식 자산과 공식 정책 그대로 돌려 보는 것을 목표로 한다. 물리·서보·제어·전기 모델은 웹 시뮬레이터(webMicroDuck)와 같은 코드이고, 강좌 저장소(studyMicroDuck)에 직접 들어 있어 다른 사이트를 불러오지 않는다. 설계 원칙은 세 가지다. (1) <b>공식 MJCF 와 공식 ONNX 를 수정 없이</b> 쓴다. (2) 정책이 보는 세계를 학습·런타임과 같게 만든다: 같은 물리 주기, 같은 서보 모델(BAM M6), 같은 명령 지연, <code>duck-control</code> 과 바이트 단위로 같은 61차원 관측. (3) 실기에서만 보이던 전기적 현상(배터리 처짐, 서보 전류, 버스 패킷)을 눈으로 볼 수 있게 한다.</p>
 
 <h3>9.2 구성 요소</h3>
 <table class="t">
@@ -1144,7 +1144,11 @@ fn slow_sensors(&amp;mut self) -&gt; Result&lt;SlowSensors&gt;;  // 전압, 관�
 <tr><td>제어</td><td>duck-control/robotd 의 JS 포트</td><td>관측 생성, 정책 선택, 행동 매핑, 필터, 안전, 스킬 스케줄</td></tr>
 <tr><td>전기</td><td>배터리·전류·버스 모델</td><td>전압 처짐, 서보별 전류, Protocol 2.0 패킷과 CRC</td></tr>
 <tr><td>장면</td><td><code>src/sim/scenes.js</code></td><td>로봇 변형(walk/groundcontact/rollers/backlash)과 시나리오</td></tr>
-<tr><td>렌더링</td><td>three.js</td><td>데시메이션된 메시(CC BY-NC-SA 4.0, 1.5절)</td></tr>
+<tr><td>렌더링</td><td>three.js, <code>src/render/viewer.js</code></td><td>데시메이션된 메시(CC BY-NC-SA 4.0, 1.5절), 입 서보에 따라 아래 부리를 화면에서 회전</td></tr>
+<tr><td>내장</td><td><code>src/embed/ducksim.js</code> (<code>mountDuckSim</code>)</td><td>레슨 블록·전체 화면 페이지에 시뮬레이터를 붙이고, 블록마다 탭·장면·로봇 변형을 고름</td></tr>
+<tr><td>패널</td><td><code>src/ui/panel*.js</code></td><td>오른쪽 탭 8개(9.9절)</td></tr>
+<tr><td>Python</td><td>Pyodide (CDN), <code>src/playground/</code></td><td>Playground 와 레슨 코드 블록의 <code>microduck</code> 모듈(<code>robot</code>, <code>sim</code>, <code>md</code>)</td></tr>
+<tr><td>학습</td><td><code>src/rl/</code> (<code>env.js</code>, <code>ppo.js</code>, <code>worker.js</code>)</td><td>보상 모니터, <code>md.Env</code> 환경, Web Worker 안의 브라우저 PPO</td></tr>
 </tbody>
 </table>
 
@@ -1194,9 +1198,46 @@ fn slow_sensors(&amp;mut self) -&gt; Result&lt;SlowSensors&gt;;  // 전압, 관�
 <h3>9.8 알려진 한계</h3>
 <ul>
 <li>MuJoCo WASM 은 CPU 단일 스레드이며 학습(MuJoCo Warp)과 솔버 설정이 다를 수 있다.</li>
-<li>입 관절은 보행 MJCF 에 없어 legacy 패밀리만 완전하게 재현한다.</li>
+<li>입 관절은 보행 MJCF 에 없어 legacy 패밀리만 완전하게 재현한다. <code>robot.mouth</code> 는 목표각과 화면의 아래 부리만 움직이고(관절·기구학 탭의 <code>mouth ✳</code> 행, FK 의 아래 부리 끝), 충돌·무게중심에는 영향이 없다.</li>
 <li>ToF, 카메라, 오디오, BLE 는 범위 밖이거나 단순화되어 있다.</li>
 <li>pickup 분류기, 오도메트리, 자세 판정 등은 선택적으로 포팅된다.</li>
+</ul>
+
+<h3>9.9 강좌 안에서의 구성</h3>
+<table class="t">
+<thead><tr><th>부분</th><th>파일</th><th>동작</th></tr></thead>
+<tbody>
+<tr><td>레슨 시뮬레이터 블록</td><td><code>content/lessons/*.md</code> 의 <code>@sim[...]</code> → <code>tools/build-content.mjs</code></td><td><code>panels</code>(탭 목록, 생략하면 전부), <code>tab</code>(처음 열 탭), <code>scenario</code>, <code>variant</code>, <code>height</code> 를 고른다. 빌드할 때 알 수 없는 탭·장면 이름은 오류로 막는다.</td></tr>
+<tr><td>지연 로딩</td><td><code>src/site/site.js</code></td><td>「▶ 여기서 시뮬레이터 실행」을 눌러야 MuJoCo·메시·정책(처음 한 번 약 30 MB)을 내려받는다.</td></tr>
+<tr><td>한 페이지 한 로봇</td><td><code>src/embed/ducksim.js</code></td><td>WASM 메모리와 자산을 두 번 올리지 않도록 시뮬레이터는 페이지에 하나뿐이다. 블록이 여러 개면 마지막에 연 블록으로 같은 로봇을 옮겨 붙이고, 그 블록의 탭·장면 설정을 적용한다.</td></tr>
+<tr><td>화면 밖 일시정지</td><td><code>src/embed/ducksim.js</code></td><td>블록이 스크롤되어 화면 밖으로 나가면 물리와 렌더링이 멈추고, 다시 보이면 이어서 진행한다.</td></tr>
+<tr><td>전체 화면 시뮬레이터</td><td><code>simulator.html</code>, <code>src/pages/simulator.js</code></td><td>탭 8개를 모두 보여 준다. 주소에 <code>?tab=joints&amp;scene=obstacles&amp;robot=walk_backlash</code> 처럼 처음 탭·장면·로봇을 줄 수 있다.</td></tr>
+<tr><td>Python Playground</td><td><code>playground.html</code>, <code>src/playground/</code></td><td>Pyodide 로 브라우저에서 Python 을 실행하고, <code>bridge.js</code> 가 같은 페이지의 시뮬레이터를 <code>robot</code>·<code>sim</code>·<code>md</code> 로 노출한다. 예제는 <code>examples.js</code>. <code>md.rpc</code> 는 실물 robotd 규칙(알림은 응답 없음, <code>robot.move</code> 500 ms 데드맨, <code>robot.enable</code> 은 홈 램프 뒤 정책 ON)을 따른다.</td></tr>
+<tr><td>실물 연결</td><td><code>python/</code> (<code>microduck-real</code>)</td><td>Playground 코드를 실물 robotd 에서 실행하는 비공식 패키지(28강). 시뮬레이터 코드는 아니다.</td></tr>
+<tr><td>자산 경로</td><td><code>src/site/base.js</code></td><td>레슨 페이지는 한 단계 아래(<code>lessons/</code>)에 있으므로, 메시·정책·감정 파일은 페이지가 아니라 번들 위치에서 사이트 루트를 구해 불러온다.</td></tr>
+</tbody>
+</table>
+
+<p>오른쪽 탭 8개와 탭 id(레슨의 <code>@sim[panels=...]</code> 에 쓰는 이름):</p>
+<table class="t">
+<thead><tr><th>탭</th><th>id</th><th>다루는 레슨</th></tr></thead>
+<tbody>
+<tr><td>🎮 조작</td><td><code>control</code></td><td>3–5강</td></tr>
+<tr><td>🌍 시나리오</td><td><code>scenario</code></td><td>6–7강</td></tr>
+<tr><td>🦿 관절·기구학</td><td><code>joints</code></td><td>8–9강</td></tr>
+<tr><td>⚡ 회로·버스</td><td><code>circuit</code></td><td>10–11강</td></tr>
+<tr><td>📈 텔레메트리</td><td><code>telemetry</code></td><td>12강</td></tr>
+<tr><td>💻 스크립트</td><td><code>program</code></td><td>13강</td></tr>
+<tr><td>🧠 강화학습</td><td><code>rl</code></td><td>25강</td></tr>
+<tr><td>📖 기술 문서</td><td><code>docs</code></td><td>이 문서</td></tr>
+</tbody>
+</table>
+
+<h3>9.10 웹 시뮬레이터와 다른 점</h3>
+<ul>
+<li>물리·서보·정책·제어·전기·렌더링 코드는 같다. 같은 명령이면 같은 결과가 나와야 한다.</li>
+<li>웹 시뮬레이터의 「💻 프로그래밍」 탭과 강좌의 「💻 스크립트」 탭은 이름만 다르고 내용(JavaScript 스크립트와 JSON-RPC 콘솔)은 같다. Python 은 강좌에만 있는 Playground 페이지에서 다룬다.</li>
+<li>강좌는 레슨마다 필요한 탭만 보여 줄 수 있고(9.9절), 화면 밖에서는 멈춘다. 웹 시뮬레이터는 한 페이지 전체가 시뮬레이터다.</li>
 </ul>
 `
   },
