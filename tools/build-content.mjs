@@ -73,7 +73,7 @@ function simBlock(id, raw) {
   if (o.follow) opts.follow = o.follow !== 'false';
   if (o.side === 'hidden') opts.sideHidden = true;
   const desc = [opts.scenario && `장면 ${opts.scenario}`, opts.variant && `로봇 ${opts.variant}`, Array.isArray(opts.panels) && (opts.panels.length ? `패널 ${opts.panels.join(', ')}` : '3D 전용')].filter(Boolean).join(' · ');
-  return `<div class="simblock" data-opts="${esc(JSON.stringify(opts))}" style="--h:${opts.height || 540}px"><div class="simblock-cover"><div class="simblock-duck">🦆</div><button type="button" class="btn btn-primary simblock-go">▶ 여기서 시뮬레이터 실행</button><div class="simblock-note">${desc ? esc(desc) + ' · ' : ''}처음 한 번 약 30 MB를 내려받습니다. 한 페이지의 시뮬레이터 블록은 같은 로봇을 공유합니다.</div></div></div>`;
+  return `<div class="simblock" data-opts="${esc(JSON.stringify(opts))}" style="--h:${opts.height || 540}px"><div class="simblock-cover">${DUCK('../', 'simblock-duck')}<button type="button" class="btn btn-primary simblock-go">▶ 여기서 시뮬레이터 실행</button><div class="simblock-note">${desc ? esc(desc) + ' · ' : ''}처음 한 번 약 30 MB를 내려받습니다. 한 페이지의 시뮬레이터 블록은 같은 로봇을 공유합니다.</div></div></div>`;
 }
 
 function render(id, src, root) {
@@ -165,7 +165,10 @@ function render(id, src, root) {
 
 
 // ---------- page template ----------
-const ICON = `<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦆</text></svg>">`;
+// microDuck renders from the simulator (meshes CC BY-NC-SA 4.0 © Pollen Robotics); vite fingerprints them
+const IMG = (root, f) => `${root}src/site/img/${f}`;
+const ICON = (root) => `<link rel="icon" type="image/png" href="${IMG(root, 'microduck-head.png')}">`;
+const DUCK = (root, cls) => `<img class="${cls}" src="${IMG(root, 'microduck.png')}" alt="">`;
 function head(title, desc, root) {
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -174,7 +177,7 @@ function head(title, desc, root) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${ICON}
+${ICON(root)}
 <script>(function(){try{var t=localStorage.getItem('smd-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <script type="module" src="${root}src/site/site.js"></script>
 </head>`;
@@ -185,7 +188,7 @@ function sidebar(active, root) {
 <ul>${p.lessons.map(id => `<li><a href="${root}lessons/${id}.html" data-slug="${id}"${id === active ? ' class="active" aria-current="page"' : ''}><span class="nav-no">${id.slice(1)}</span><span class="nav-t">${esc(cur.lessons[id].title)}</span></a></li>`).join('')}</ul>`).join('\n');
   return `<button class="nav-toggle" id="navToggle" aria-label="목차 열기">☰</button>
 <aside class="sidebar" id="sidebar">
-<div class="brand-row"><a class="brand" href="${root}index.html"><span class="brand-mark">🦆</span><span class="brand-text">microDuck<small>시뮬레이션·강화학습 강좌</small></span></a><button class="theme-btn" type="button" data-theme-toggle aria-label="테마 전환">◐</button></div>
+<div class="brand-row"><a class="brand" href="${root}index.html"><span class="brand-mark">${DUCK(root, 'brand-img')}</span><span class="brand-text">microDuck<small>시뮬레이션·강화학습 강좌</small></span></a><button class="theme-btn" type="button" data-theme-toggle aria-label="테마 전환">◐</button></div>
 <div class="side-tools"><a class="side-tool${active === 'simulator' ? ' active' : ''}" href="${root}simulator.html">🦿 전체 화면 시뮬레이터</a><a class="side-tool${active === 'playground' ? ' active' : ''}" href="${root}playground.html">🐍 Python Playground</a></div>
 <div class="progress-mini"><div class="bar"><i id="progBar"></i></div><span id="progText"></span></div>
 <nav class="sidebar-nav">${parts}</nav>
@@ -240,7 +243,7 @@ ${sidebar('', root)}
 <div class="hero-btns"><a class="btn btn-primary btn-lg" href="lessons/l01.html">1강부터 시작</a><a class="btn btn-lg" href="simulator.html">시뮬레이터 열기</a><a class="btn btn-lg" href="playground.html">Playground</a></div>
 <div class="hero-stats"><span><b>${order.length}</b> 레슨</span><span><b>${Math.round(total / 60)}</b> 시간</span><span><b>${EXAMPLE_IDS.size}</b> Playground 예제</span><span><b>7</b> 시뮬레이터 메뉴</span></div>
 </div>
-<div class="hero-sim"><div class="simblock" data-opts="${esc(JSON.stringify({ panels: [], height: 380 }))}" style="--h:380px"><div class="simblock-cover"><div class="simblock-duck">🦆</div><button type="button" class="btn btn-primary simblock-go">▶ 로봇 불러오기</button><div class="simblock-note">MuJoCo WASM · 실물과 같은 MJCF·정책·50 Hz 제어 루프</div></div></div></div>
+<div class="hero-sim"><div class="simblock" data-opts="${esc(JSON.stringify({ panels: [], height: 380 }))}" style="--h:380px"><div class="simblock-cover">${DUCK(root, 'simblock-duck')}<button type="button" class="btn btn-primary simblock-go">▶ 로봇 불러오기</button><div class="simblock-note">MuJoCo WASM · 실물과 같은 MJCF·정책·50 Hz 제어 루프</div></div></div></div>
 </section>
 <section class="features">
 <div class="feat"><div class="fi">🦿</div><h3>내장 시뮬레이터</h3><p>조작·시나리오·관절·회로·텔레메트리·스크립트·강화학습 7개 메뉴를 레슨 속에서 바로 씁니다.</p></div>
