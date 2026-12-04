@@ -18,7 +18,7 @@ const REQUIRED = ['학습 목표', '이론', '실습', '자주 나는 오류와 
 const CALLOUTS = { tip: '팁', info: '참고', warning: '주의', warn: '주의', danger: '위험', check: '확인', task: '과제', mission: '미션' };
 const CALLOUT_ICON = { tip: '💡', info: 'ℹ️', warning: '⚠️', warn: '⚠️', danger: '⛔', check: '✅', task: '📝', mission: '🚀' };
 const SIM_KEYS = new Set(['panels', 'tab', 'scenario', 'variant', 'height', 'follow', 'side', 'pose']);
-const PANELS = ['control', 'scenario', 'joints', 'circuit', 'telemetry', 'program', 'rl'];
+const PANELS = ['control', 'scenario', 'joints', 'circuit', 'telemetry', 'program', 'rl', 'docs'];
 const SCENES = ['flat', 'rough', 'slope', 'steps', 'ice', 'soccer', 'obstacles', 'quake', 'seesaw'];
 const VARIANTS = ['groundcontact', 'walk', 'groundcontact_backlash', 'walk_backlash', 'rollers', 'rollers_backlash'];
 // Python API surface (docs/PYTHON_API.md) used to lint ```python run blocks
@@ -241,12 +241,12 @@ ${sidebar('', root)}
 <h1>microDuck으로 배우는<br>이족 보행 로봇과 강화학습</h1>
 <p>Pollen Robotics의 오픈소스 이족 로봇 <b>microDuck</b>을 브라우저 안의 MuJoCo 물리 시뮬레이터로 직접 움직이며 배웁니다. 레슨 안에 시뮬레이터가 내장되어 있어 읽고 바로 실습하고, Python Playground에서 프로그램을 작성하고, 강화학습으로 균형과 자세를 학습시킵니다.</p>
 <div class="hero-btns"><a class="btn btn-primary btn-lg" href="lessons/l01.html">1강부터 시작</a><a class="btn btn-lg" href="simulator.html">시뮬레이터 열기</a><a class="btn btn-lg" href="playground.html">Playground</a></div>
-<div class="hero-stats"><span><b>${order.length}</b> 레슨</span><span><b>${Math.round(total / 60)}</b> 시간</span><span><b>${EXAMPLE_IDS.size}</b> Playground 예제</span><span><b>7</b> 시뮬레이터 메뉴</span></div>
+<div class="hero-stats"><span><b>${order.length}</b> 레슨</span><span><b>${Math.round(total / 60)}</b> 시간</span><span><b>${EXAMPLE_IDS.size}</b> Playground 예제</span><span><b>8</b> 시뮬레이터 메뉴</span></div>
 </div>
 <div class="hero-sim"><div class="simblock" data-opts="${esc(JSON.stringify({ panels: [], height: 380 }))}" style="--h:380px"><div class="simblock-cover">${DUCK(root, 'simblock-duck')}<button type="button" class="btn btn-primary simblock-go">▶ 로봇 불러오기</button><div class="simblock-note">MuJoCo WASM · 실물과 같은 MJCF·정책·50 Hz 제어 루프</div></div></div></div>
 </section>
 <section class="features">
-<div class="feat"><div class="fi">🦿</div><h3>내장 시뮬레이터</h3><p>조작·시나리오·관절·회로·텔레메트리·스크립트·강화학습 7개 메뉴를 레슨 속에서 바로 씁니다.</p></div>
+<div class="feat"><div class="fi">🦿</div><h3>내장 시뮬레이터</h3><p>조작·시나리오·관절·회로·텔레메트리·스크립트·강화학습·기술 문서 8개 메뉴를 레슨 속에서 바로 씁니다.</p></div>
 <div class="feat"><div class="fi">🐍</div><h3>Python Playground</h3><p>Pyodide로 브라우저에서 Python을 실행해 로봇을 프로그래밍합니다. ${EXAMPLE_IDS.size}개 예제 제공.</p></div>
 <div class="feat"><div class="fi">🧠</div><h3>강화학습</h3><p>관측·행동·보상·PPO를 배우고, 브라우저에서 정책을 학습해 시뮬레이터에 배포합니다.</p></div>
 <div class="feat"><div class="fi">⚙️</div><h3>실물과 같은 구조</h3><p>XL330 BAM 서보 모델, robotd 상태 머신, Dynamixel 버스, 배터리 모델까지 재현합니다.</p></div>

@@ -5,7 +5,7 @@
 Pollen Robotics의 오픈소스 이족 로봇 **microDuck**을 브라우저 안의 MuJoCo 시뮬레이터로 배우는 **비공식** 인터랙티브 강좌입니다.
 
 - **28개 레슨, 6부 구성**: 시작하기 → 시뮬레이터 메뉴 → 시뮬레이션 원리 → Python 프로그래밍 → 강화학습 → 실물 로봇 프로그래밍
-- **레슨 내장 시뮬레이터**: 레슨 안의 `▶ 여기서 시뮬레이터 실행` 블록에서 실물과 같은 MJCF·정책·50 Hz robotd 제어 루프를 바로 실행합니다. 메뉴는 조작, 시나리오, 관절·기구학, 회로·버스, 텔레메트리, 스크립트, 강화학습 7개입니다. 시뮬레이터는 별도 사이트를 불러오지 않고 이 저장소에 직접 내장되어 있습니다(`src/embed/ducksim.js`).
+- **레슨 내장 시뮬레이터**: 레슨 안의 `▶ 여기서 시뮬레이터 실행` 블록에서 실물과 같은 MJCF·정책·50 Hz robotd 제어 루프를 바로 실행합니다. 메뉴는 조작, 시나리오, 관절·기구학, 회로·버스, 텔레메트리, 스크립트, 강화학습, 기술 문서 8개입니다. 시뮬레이터는 별도 사이트를 불러오지 않고 이 저장소에 직접 내장되어 있습니다(`src/embed/ducksim.js`).
 - **Python Playground**: Pyodide로 브라우저에서 Python을 실행하고, `microduck` 모듈(`robot`, `sim`, `md`)로 같은 페이지의 시뮬레이터를 프로그래밍합니다. 예제 35개(「5. 실물 연결」 예제 4개는 `microduck-real run`으로 실물에서도 그대로 실행).
 - **실물 연결**: 실물 robotd에 JSON-RPC로 붙는 Python 클라이언트, SSH 터널, 데드맨, 안전 절차(l28). Playground와 같은 이름으로 실물을 다루는 비공식 패키지 **microduck-real**([python/](python/README.md), 가짜 robotd 포함):
   `pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"`

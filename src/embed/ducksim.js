@@ -30,6 +30,7 @@ import { buildCircuitPanel } from '../ui/panelCircuit.js';
 import { buildTelemetryPanel } from '../ui/panelTelemetry.js';
 import { buildProgramPanel } from '../ui/panelProgram.js';
 import { buildRLPanel } from '../ui/panelRL.js';
+import { buildDocsPanel } from '../ui/panelDocs.js';
 import { SCENARIOS, ROBOT_VARIANTS } from '../sim/scenes.js';
 
 export const PANEL_DEFS = [
@@ -40,6 +41,7 @@ export const PANEL_DEFS = [
   ['telemetry', '📈 텔레메트리', buildTelemetryPanel],
   ['program', '💻 스크립트', buildProgramPanel],
   ['rl', '🧠 강화학습', buildRLPanel],
+  ['docs', '📖 기술 문서', buildDocsPanel],
 ];
 export const PANEL_IDS = PANEL_DEFS.map(d => d[0]);
 
