@@ -1,6 +1,7 @@
 """Tests against the mock robotd: python -m unittest discover -s tests (from python/)."""
 import asyncio
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -9,6 +10,8 @@ import unittest
 import warnings
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+os.environ.setdefault("MPLBACKEND", "Agg")  # md.plot must not open windows in tests
+EXAMPLES_JS = os.path.join(os.path.dirname(__file__), "..", "..", "src", "playground", "examples.js")
 
 import microduck_real as md  # noqa: E402
 from microduck_real import robot, sim  # noqa: E402
@@ -138,12 +141,14 @@ class TestRecordAndAsync(Base):
     def test_record_aliases(self):
         robot.start()
         robot.move(0.2)
-        data = md.record(0.6, ("t", "vx", "vx_cmd", "pitch", "x", "left_knee", "limited_by"))
+        robot.pose(pitch=0.1)
+        data = md.record(0.6, ("t", "vx", "cmd_vx", "vx_cmd", "pitch", "x", "yaw", "left_knee", "limited_by"))
         robot.stop()
         self.assertGreaterEqual(len(data["t"]), 8)
-        self.assertAlmostEqual(data["t"][0], 0.0)
-        self.assertAlmostEqual(data["vx_cmd"][-1], 0.2)
-        self.assertAlmostEqual(data["pitch"][-1], 0.0, places=6)
+        self.assertEqual(data["t"], sorted(data["t"]))         # robotd clock, increasing
+        self.assertAlmostEqual(data["cmd_vx"][-1], 0.2)         # Playground name
+        self.assertAlmostEqual(data["vx_cmd"][-1], 0.2)         # older alias still works
+        self.assertAlmostEqual(abs(data["pitch"][-1]), 5.7296, places=3)  # degrees, like the Playground
         self.assertEqual(len(data["x"]), len(data["t"]))
 
     def test_playground_style_async_code_runs(self):
@@ -160,6 +165,36 @@ class TestRecordAndAsync(Base):
         self.assertEqual(mode, "walk")
         self.assertTrue(data["t"])
         self.assertEqual(ans["result"]["battery"]["percent"], 62)
+
+
+class TestRunner(Base):
+    def test_playground_source_runs_unchanged(self):
+        g = md.run_source(
+            "import microduck as md\n"
+            "from microduck import robot, sim\n"
+            "REAL = md.__name__ == 'microduck_real'\n"
+            "mode = await robot.start()\n"
+            "robot.move(0.3)\n"
+            "await sim.wait(0.3)\n"
+            "robot.stop()\n"
+            "h = await md.rpc('robot.health')\n")
+        self.assertTrue(g["REAL"])
+        self.assertEqual(g["mode"], "walk")
+        self.assertEqual(g["h"]["result"]["servos_ok"], 15)
+        self.assertGreaterEqual(len(self.sent("robot.move")), 2)
+
+    @unittest.skipUnless(os.path.exists(EXAMPLES_JS), "course source not next to the package")
+    def test_playground_real_examples(self):
+        """Every Playground example in the '5. 실물 연결' group (and 'rpc') runs against robotd."""
+        src = open(EXAMPLES_JS, encoding="utf-8").read()
+        found = re.findall(r"\{ id: '([a-z0-9-]+)', group: '(\w+)'.*?code: `(.*?)` \},", src, re.S)
+        chosen = [(i, c) for i, g, c in found if g == "real" or i == "rpc"]
+        self.assertGreaterEqual(len(chosen), 5)
+        for ex_id, code in chosen:
+            with self.subTest(example=ex_id):
+                md.connect(tcp=self.srv.address, subscribe_hz=20)
+                md.run_source(code.replace("\\\\", "\\"), ex_id + ".py")
+                md.show()
 
 
 @unittest.skipUnless(hasattr(socket, "AF_UNIX") and hasattr(__import__("socketserver"), "ThreadingUnixStreamServer"),

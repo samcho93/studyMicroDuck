@@ -125,16 +125,26 @@ def _tilt(frame, which):
     if not g or len(g) != 3:
         return None
     gx, gy, gz = g
-    # projected gravity is about [0, 0, -1] upright (sign convention: 확인 필요)
-    return math.atan2(gx, -gz) if which == "pitch" else math.atan2(-gy, -gz)
+    # projected gravity is about [0, 0, -1] upright (sign convention: 확인 필요).
+    # Degrees, like the Playground's md.record.
+    return math.degrees(math.atan2(gx, -gz) if which == "pitch" else math.atan2(-gy, -gz))
 
 
 def value(frame: Optional[dict], key: str):
-    """One value from a robot.state frame by alias (vx, pitch, x, left_knee, ...) or dotted path."""
+    """One value from a robot.state frame by alias (vx, pitch, x, left_knee, ...) or dotted path.
+
+    Keys follow the Playground's md.record where the robot has the data: cmd_vx/cmd_vy/cmd_wz are
+    the requested twist, vx/vy/wz the twist robotd applied (a command, not a measured speed), and
+    pitch/roll/yaw are degrees.
+    """
+    if key == "yaw":
+        y = _get(frame, "odom.yaw")
+        return None if y is None else math.degrees(y)
     aliases = {
-        "vx": "move.applied.0", "vy": "move.applied.1", "vyaw": "move.applied.2",
+        "vx": "move.applied.0", "vy": "move.applied.1", "vyaw": "move.applied.2", "wz": "move.applied.2",
+        "cmd_vx": "move.requested.0", "cmd_vy": "move.requested.1", "cmd_wz": "move.requested.2",
         "vx_cmd": "move.requested.0", "vy_cmd": "move.requested.1", "vyaw_cmd": "move.requested.2",
-        "x": "odom.position.0", "y": "odom.position.1", "yaw": "odom.yaw",
+        "x": "odom.position.0", "y": "odom.position.1",
         "fallen": "safety.fallen", "limp": "safety.limp", "hz": "loop.hz",
     }
     if key in ("pitch", "roll"):
@@ -325,25 +335,21 @@ def rpc(method: str, params: Optional[dict] = None, timeout: Optional[float] = N
 
 @_dual
 def record(seconds: float, keys=("t", "vx", "pitch")) -> dict:
-    """Collect robot.state frames for ``seconds`` (at the subscribed rate) into {key: [values]}."""
+    """Collect robot.state frames for ``seconds`` (at the subscribed rate) into {key: [values]}.
+
+    ``t`` is the frame's own time stamp (robotd's clock), so several recordings line up.
+    """
     c = _c()
     keys = list(keys)
     out = {k: [] for k in keys}
     lock = threading.Lock()
-    t_start = []
 
     def on(method, frame):
         if method != "robot.state":
             return
         with lock:
-            t = frame.get("t") if isinstance(frame, dict) else None
-            if not t_start and t is not None:
-                t_start.append(t)
-            for k in keys:
-                if k == "t":
-                    out[k].append(None if t is None else t - t_start[0])
-                else:
-                    out[k].append(value(frame, k))
+            for k in keys:  # "t" is robotd's clock, like the Playground's simulation time
+                out[k].append(value(frame, k))
 
     c.add_listener(on)
     try:
@@ -358,20 +364,62 @@ def frame():
     time.sleep(0.02)
 
 
-def plot(data, x="t", y=None, title=""):
-    """Line chart with matplotlib (pip install matplotlib)."""
+_figs = {"pending": False, "hooked": False}
+
+
+def _plt():
+    """matplotlib.pyplot with a Korean-capable font, or None when matplotlib is missing."""
     try:
         import matplotlib.pyplot as plt
     except ImportError:
-        from .client import safe_console
-        safe_console()
-        print("[plot] matplotlib 이 없어 그래프 대신 요약을 출력합니다: pip install matplotlib")
-        if isinstance(data, dict):
-            for k, v in data.items():
-                vs = [e for e in v if isinstance(e, (int, float))]
-                if vs:
-                    print(f"  {k}: n={len(vs)} min={min(vs):.4g} max={max(vs):.4g} mean={sum(vs)/len(vs):.4g}")
+        return None
+    if not _figs["hooked"]:
+        _figs["hooked"] = True
+        from matplotlib import font_manager, rcParams
+        have = {f.name for f in font_manager.fontManager.ttflist}
+        for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
+            if name in have:
+                rcParams["font.family"] = name
+                rcParams["axes.unicode_minus"] = False
+                break
+        atexit.register(show)  # runs before the module's own exit hook (LIFO)
+    return plt
+
+
+def show():
+    """Show the figures drawn so far, after stopping the robot (md.plot itself never blocks).
+
+    Called automatically when the program ends. A plain plt.show() would block the script while
+    robot.move() keeps the robot walking, so plots wait for the end, when the robot is stopped.
+    """
+    if not _figs["pending"]:
         return
+    _figs["pending"] = False
+    try:
+        close()
+    except Exception:
+        pass
+    import matplotlib.pyplot as plt
+    if plt.get_backend().lower() != "agg":
+        plt.show()
+
+
+def _summary(data):
+    from .client import safe_console
+    safe_console()
+    print("[plot] matplotlib 이 없어 그래프 대신 요약을 출력합니다: pip install matplotlib")
+    items = data.items() if isinstance(data, dict) else [("y", list(data))]
+    for k, v in items:
+        vs = [e for e in v if isinstance(e, (int, float))]
+        if vs:
+            print(f"  {k}: n={len(vs)} min={min(vs):.4g} max={max(vs):.4g} mean={sum(vs)/len(vs):.4g}")
+
+
+def plot(data, x="t", y=None, title=""):
+    """Line chart with matplotlib (pip install matplotlib); shown when the program ends."""
+    plt = _plt()
+    if plt is None:
+        return _summary(data)
     plt.figure()
     if isinstance(data, dict):
         xs = data.get(x) if x in data else None
@@ -385,21 +433,21 @@ def plot(data, x="t", y=None, title=""):
     else:
         plt.plot(list(data))
     plt.title(title)
-    plt.show()
+    _figs["pending"] = True
 
 
 def bar(values, title=""):
-    try:
-        import matplotlib.pyplot as plt
-    except ImportError:
-        for k, v in dict(values).items():
-            print(f"  {k}: {v}")
+    """Bar chart; shown when the program ends."""
+    plt = _plt()
+    v = dict(values)
+    if plt is None:
+        for k, x in v.items():
+            print(f"  {k}: {x}")
         return
     plt.figure()
-    v = dict(values)
     plt.bar([str(k) for k in v], [float(x) for x in v.values()])
     plt.title(title)
-    plt.show()
+    _figs["pending"] = True
 
 
 _rl = "실물 정책은 ONNX 로 내보내 robotctl policy 로 교체합니다(l27). 학습과 Python 정책 배포는 Playground(시뮬레이터)에서 하세요."
@@ -411,6 +459,6 @@ train_ppo = _unsupported("train_ppo", _rl)
 deploy_ppo = _unsupported("deploy_ppo", _rl)
 REWARD_TERMS: list = []
 
-__all__ = ["connect", "connection", "close", "robot", "sim", "rpc", "record", "plot", "bar", "frame",
+__all__ = ["connect", "connection", "close", "show", "robot", "sim", "rpc", "record", "plot", "bar", "frame",
            "value", "Stopped", "NotOnRealRobot", "RpcError", "JOINTS", "POSE_LIMITS",
            "Env", "rollout", "deploy", "undeploy", "train_ppo", "deploy_ppo", "REWARD_TERMS"]

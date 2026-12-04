@@ -14,6 +14,8 @@ Unofficial; not affiliated with Pollen Robotics. See README.md.
 from .api import *  # noqa: F401,F403
 from .api import __all__ as _api_all
 from .client import API_VERSION, NOTIFY_METHODS, ROBOT_SOCKET, Connection, RpcError, ssh_command
+from .runner import run_file, run_source
 
-__version__ = "0.1.0"
-__all__ = list(_api_all) + ["Connection", "API_VERSION", "NOTIFY_METHODS", "ROBOT_SOCKET", "ssh_command"]
+__version__ = "0.2.0"
+__all__ = list(_api_all) + ["Connection", "API_VERSION", "NOTIFY_METHODS", "ROBOT_SOCKET", "ssh_command",
+                                "run_file", "run_source"]

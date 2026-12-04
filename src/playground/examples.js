@@ -4,6 +4,7 @@ export const GROUPS = [
   ['sensors', '2. 센서·데이터'],
   ['control', '3. 기구학·제어'],
   ['rl', '4. 강화학습'],
+  ['real', '5. 실물 연결'],
 ];
 
 export const EXAMPLES = [
@@ -431,21 +432,21 @@ for scene, x, fell in report:
     print(f"{scene:7s} 전진 {x:5.2f} m  {'⚠ 넘어짐' if fell else ''}")
 sim.scene("flat")
 ` },
-  { id: 'rpc', group: 'control', title: 'JSON-RPC', desc: '실물 robotd 와 같은 메서드 이름으로 호출합니다. 실물 코드로 옮기기 쉽습니다.', code: `import microduck as md
+  { id: 'rpc', group: 'control', title: 'JSON-RPC', desc: '실물 robotd 와 같은 메서드 이름·규칙(알림은 응답 없음, 500 ms 데드맨)으로 호출합니다. 실물 코드로 옮기기 쉽습니다.', code: `import microduck as md
 from microduck import sim
 
-print(await md.rpc("robot.init"))           # 실물: Start 버튼과 같음
-await sim.wait(2.2)
-print(await md.rpc("robot.enable"))
-print(await md.rpc("robot.move", {"vx": 0.3, "vy": 0.0, "vyaw": 0.3}))
-await sim.wait(3)
+# 요청(enable, stop, look, health)은 응답이 오고, 알림(move, head, pose, mouth)은 응답이 없습니다.
+print(await md.rpc("robot.enable", {"on": True}))   # 토크 ON → 2초 홈 램프 → 정책
+await sim.wait(2.5)
+for _ in range(30):                                  # 알림은 500 ms 데드맨: 0.1초마다 다시 보냄
+    await md.rpc("robot.move", {"vx": 0.3, "vy": 0.0, "vyaw": 0.3})
+    await sim.wait(0.1)
 print(await md.rpc("robot.stop"))
 print(await md.rpc("robot.look", {"x": 0.4, "y": 0.2, "z": 0.1}))
 await sim.wait(1)
-print(await md.rpc("robot.do", {"skill": "yes"}))
 h = await md.rpc("robot.health")
 print("health:", h["result"])
-print(await md.rpc("robot.unknown"))       # 오류 응답 예
+print(await md.rpc("robot.unknown"))                # 오류 응답 예
 ` },
   { id: 'dr-test', group: 'control', title: '도메인 랜덤화', desc: '무작위 물리 파라미터를 10번 뽑아 같은 명령으로 걷게 하고 성공률을 셉니다.', code: `from microduck import robot, sim
 
@@ -597,5 +598,117 @@ sim.push(0.1, 0.1)
 await sim.wait(3)
 print("배포 후 넘어짐:", robot.state()["fallen"], "(iter 가 적으면 넘어지는 것이 정상입니다)")
 md.undeploy()
+` },
+  // ------------------------------------------------------------------ real robot (microduck-real run)
+  { id: 'real-hello', group: 'real', title: '실물 첫 연결', desc: '시뮬레이터와 실물에서 똑같이 도는 코드의 기본형입니다. health 확인 → 정책 시작 → 1초 걷기 → 반드시 정지.', code: `# ▶ 실물에서도 그대로 실행됩니다 (28강 실습 6):
+#   pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"
+#   microduck-real --ssh microduck@<로봇IP> run real_hello.py
+# 실물에서는 먼저 로봇에서 sudo systemctl stop padd, 로봇은 손이 닿는 곳에 둡니다.
+import microduck as md
+from microduck import robot, sim
+
+REAL = md.__name__ == "microduck_real"     # microduck-real run 으로 실행하면 True
+print("실행 위치:", "실물 robotd" if REAL else "시뮬레이터")
+
+h = await md.rpc("robot.health")
+print("health:", h.get("result", h.get("error")))
+print("정책:", await robot.start())        # 토크 ON → 2초 홈 램프 → 정책
+
+try:
+    robot.move(0.3)                        # 실물: 0.1초마다 자동 재전송 (500 ms 데드맨 대비)
+    data = await md.record(1.0, ("t", "cmd_vx", "vx"))
+finally:
+    robot.stop()                           # 오류·■ 정지·Ctrl+C 에도 반드시 멈춤
+
+print(f"기록 {len(data['t'])}프레임, 명령 {data['cmd_vx'][-1]:.2f} m/s → vx {data['vx'][-1]:.2f} m/s")
+print("실물의 vx 는 robotd 가 적용한 명령값, 시뮬레이터의 vx 는 측정 속도입니다.")
+` },
+  { id: 'real-head', group: 'real', title: '걷지 않는 첫 테스트', desc: '실물을 처음 움직일 때 권하는 순서: 제자리에서 머리만 움직이고(robot.head 알림), 시선 IK(robot.look 요청) 결과를 확인합니다.', code: `# ▶ 실물에서도 그대로 실행됩니다 (28강 실습 6):
+#   pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"
+#   microduck-real --ssh microduck@<로봇IP> run real_head.py
+# 실물에서는 먼저 로봇에서 sudo systemctl stop padd, 로봇은 손이 닿는 곳에 둡니다.
+import math
+import microduck as md
+from microduck import robot, sim
+
+await robot.start()
+
+t0 = sim.time()                            # 실물에서는 실제 시간(초)
+while sim.time() - t0 < 4:
+    t = sim.time() - t0
+    robot.head(head_pitch=0.25 * math.sin(2 * math.pi * 0.5 * t),
+               head_yaw=0.4 * math.sin(2 * math.pi * 0.25 * t))
+    await sim.wait(0.05)                   # 알림은 계속 다시 보냄 (20 Hz)
+robot.head()                               # 정면으로
+
+for y in (0.2, -0.2, 0.0):                 # 몸통 앞 0.4 m, 좌우 ±0.2 m 를 바라보기
+    print(f"look y={y:+.1f} →", robot.look(0.4, y, 0.1))
+    await sim.wait(1)
+` },
+  { id: 'real-safe-walk', group: 'real', title: '안전 감시 걷기', desc: '걷는 동안 0.1초마다 기울기·낙상을 확인해 한계를 넘으면 즉시 멈춥니다. 시뮬레이터에서는 중간에 옆에서 밀어 감시가 작동하는 것을 봅니다.', code: `# ▶ 실물에서도 그대로 실행됩니다 (28강 실습 6):
+#   pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"
+#   microduck-real --ssh microduck@<로봇IP> run real_safe_walk.py
+# 실물에서는 먼저 로봇에서 sudo systemctl stop padd, 로봇은 손이 닿는 곳에 둡니다.
+import microduck as md
+from microduck import robot, sim
+
+REAL = md.__name__ == "microduck_real"
+MAX_TILT = 15        # 도 (실물 처음에는 작게)
+LIMIT_S = 4.0        # 최대 걷기 시간 (초)
+
+await robot.start()
+reason, t = "시간 종료", 0.0
+try:
+    robot.move(0.3)
+    while t < LIMIT_S:
+        d = await md.record(0.1, ("pitch", "roll", "fallen"))
+        t += 0.1
+        if not d["pitch"]:
+            continue                       # 이 0.1초 동안 상태 프레임이 없었음
+        p, r, f = d["pitch"][-1], d["roll"][-1], d["fallen"][-1]
+        if f:
+            reason = "낙상 감지"; break
+        if abs(p) > MAX_TILT or abs(r) > MAX_TILT:
+            reason = f"기울기 한계 (pitch {p:+.0f}°, roll {r:+.0f}°)"; break
+        if not REAL and abs(t - 1.5) < 0.05:
+            sim.push(0.0, 0.5)             # 시뮬레이터에서만: 옆에서 세게 밀기
+finally:
+    robot.stop()
+print(f"{t:.1f}초에 정지: {reason}")
+` },
+  { id: 'real-deadman', group: 'real', title: '알림과 데드맨', desc: 'md.rpc 로 robot.move 를 한 번만 보낼 때와 0.1초마다 다시 보낼 때를 비교합니다. robotd 는 500 ms 동안 새 명령이 없으면 로봇을 세웁니다.', code: `# ▶ 실물에서도 그대로 실행됩니다 (28강 실습 6):
+#   pip install "git+https://github.com/samcho93/studyMicroDuck#subdirectory=python"
+#   microduck-real --ssh microduck@<로봇IP> run real_deadman.py
+# 실물에서는 먼저 로봇에서 sudo systemctl stop padd, 로봇은 손이 닿는 곳에 둡니다.
+import microduck as md
+from microduck import robot, sim
+
+REAL = md.__name__ == "microduck_real"
+KEY = "vx" if REAL else "cmd_vx"           # robotd 가 실제로 쓰는 명령
+MOVE = {"vx": 0.3, "vy": 0.0, "vyaw": 0.0}
+
+await robot.start()
+
+print("① robot.move 를 한 번만 보내고 1.5초 기록")
+r = await md.rpc("robot.move", MOVE)
+print("   응답:", r)                        # 알림: result 없음
+d1 = await md.record(1.5, ("t", KEY))
+
+print("② 0.1초마다 다시 보내며 1.5초 기록")
+d2 = {"t": [], KEY: []}
+for _ in range(15):
+    await md.rpc("robot.move", MOVE)
+    d = await md.record(0.1, ("t", KEY))
+    for k in d2:
+        d2[k] += d[k]
+await md.rpc("robot.stop")
+
+def held(d):                               # 1.5초 중 명령이 살아 있던 시간
+    return 1.5 * sum(v > 0.01 for v in d[KEY]) / max(1, len(d[KEY]))
+
+print(f"① 명령 유지 약 {held(d1):.1f} s / 1.5 s  (보낸 뒤 0.5 s 에 데드맨 → 감속)")
+print(f"② 명령 유지 약 {held(d2):.1f} s / 1.5 s  (계속 유지)")
+md.plot({"t": [t - d1["t"][0] for t in d1["t"]], "한 번": d1[KEY]}, title="① 한 번만 보냄")
+md.plot({"t": [t - d2["t"][0] for t in d2["t"]], "다시 보냄": d2[KEY]}, title="② 0.1초마다 다시 보냄")
 ` },
 ];

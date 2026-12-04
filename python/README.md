@@ -52,7 +52,15 @@ print(robot.state()["move"])
 - 일반 스크립트: 블록되고 값을 돌려줍니다. `robot.start()`
 - 이벤트 루프 안(`asyncio.run(main())`, Jupyter): awaitable을 돌려줍니다. `await robot.start()`
 
-그래서 Playground 코드는 `async def main():`으로 감싸고 `asyncio.run(main())`만 붙이면 됩니다. 첫 두 줄의 import만 `microduck` → `microduck_real`로 바꿉니다. Jupyter에서는 top-level `await`가 되므로 감쌀 필요도 없습니다. (주의: 이벤트 루프 안에서 `await` 없이 부르면 아무 일도 일어나지 않습니다.)
+Playground 코드를 **그대로** 실행하려면 `run` 명령을 씁니다. top-level `await`를 허용하고 `import microduck`을 이 패키지로 연결합니다.
+
+```powershell
+microduck-real --ssh microduck@192.168.1.42 run my_playground_code.py
+```
+
+코드 안에서 `md.__name__ == "microduck_real"`이면 실물입니다. Playground 예제 목록의 「5. 실물 연결」 그룹이 이 방식으로 쓴 예제입니다.
+
+직접 스크립트로 쓰려면 Playground 코드를 `async def main():`으로 감싸고 `asyncio.run(main())`만 붙이면 됩니다. 첫 두 줄의 import만 `microduck` → `microduck_real`로 바꿉니다. Jupyter에서는 top-level `await`가 되므로 감쌀 필요도 없습니다. (주의: 이벤트 루프 안에서 `await` 없이 부르면 아무 일도 일어나지 않습니다.)
 
 ## API
 
@@ -74,8 +82,8 @@ print(robot.state()["move"])
 | `robot.mode()` | `robot.mode` 요청 |
 | `sim.wait(s)`, `sim.step(n)`, `sim.time()` | 실제 시간(`step`은 n×20 ms) |
 | `md.rpc(method, params)` | 원시 JSON-RPC. 응답 전체(dict) 반환. 알림 메서드는 `{"jsonrpc":"2.0","result":None}`. **재전송 없음** |
-| `md.record(seconds, keys)` | `robot.state` 프레임을 모아 `{키: [값…]}`. 키: `t` `vx` `vy` `vyaw` `vx_cmd`… `x` `y` `yaw` `pitch` `roll` `fallen` `hz` `limited_by`, 관절 이름, 점 경로(`move.applied.0`) |
-| `md.plot`, `md.bar` | matplotlib (없으면 요약 출력) |
+| `md.record(seconds, keys)` | `robot.state` 프레임을 모아 `{키: [값…]}`. Playground와 같은 키: `t`(robotd 시각) `cmd_vx` `cmd_vy` `cmd_wz`(요청) `vx` `vy` `wz`(적용된 명령, 측정값 아님) `x` `y`(odometry) `pitch` `roll` `yaw`(도) `fallen`. 그 밖에 `vyaw` `vx_cmd`… `hz` `limited_by`, 관절 이름, 점 경로(`move.applied.0`) |
+| `md.plot`, `md.bar` | matplotlib (없으면 요약 출력). **블록하지 않고**, 프로그램이 끝날 때 로봇을 멈춘 뒤 한꺼번에 표시(`md.show()`로 앞당김). 한글 글꼴 자동 선택 |
 | `md.Connection` | 저수준 연결: `call`, `request`, `notify`, `wait_state`, `add_listener` |
 
 실물에 없는 기능(`sim.push`, `sim.scene`, `robot.fk`, `robot.tof`, `robot.emotion`, `md.Env`, `md.train_ppo`, `md.deploy` …)은 이유를 담은 `NotImplementedError`를 냅니다. `sim.reset()`은 경고만 하고 넘어갑니다.
@@ -111,6 +119,10 @@ microduck-real --tcp 127.0.0.1:9077 monitor --hz 5
 
 ```powershell
 microduck-real --tcp 127.0.0.1:9077 rpc robot.do '{\"skill\": \"roulade\"}'
+```
+
+```powershell
+microduck-real --tcp 127.0.0.1:9077 run real_hello.py
 ```
 
 ## 테스트

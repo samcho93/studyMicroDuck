@@ -79,7 +79,7 @@ print(robot.state()["vel"])
 
 | 함수 | 설명 |
 |---|---|
-| `await md.rpc(method, params={})` | 실물 robotd JSON-RPC 흉내: `robot.init` `robot.enable` `robot.move` `robot.stop` `robot.head` `robot.look` `robot.pose` `robot.mouth` `robot.do` `robot.relax` `robot.rest` `robot.state` `robot.health` |
+| `await md.rpc(method, params={})` | 실물 robotd JSON-RPC 흉내: `robot.init` `robot.enable` `robot.move` `robot.stop` `robot.head` `robot.look` `robot.pose` `robot.mouth` `robot.do` `robot.relax` `robot.rest` `robot.state` `robot.health`. 실물처럼 `robot.enable`은 홈 램프 뒤 정책까지 켜고, `robot.move`는 500 ms 안에 다시 보내지 않으면 멈춤(데드맨). 알림(`move` `head` `pose` `mouth`)의 `result`는 `None` |
 | `await md.record(seconds, keys)` | 실시간으로 기록 → `{key: [값...]}`. 키: `t` `vx` `vy` `wz` `cmd_vx` `cmd_vy` `cmd_wz` `roll` `pitch` `yaw`(도) `x` `y` `z` `batt_v` `batt_i` `soc` `reward` + 관절 이름(각도) + `"dq:관절"` `"target:관절"` + `"contact:left"` `"contact:right"`(0/1) |
 | `md.plot(data, x="t", y=None, title="")` | 선 그래프. data는 record 결과 dict(y 생략 시 x 외 전부) 또는 숫자 리스트 |
 | `md.bar(dict, title="")` | 막대 그래프 |

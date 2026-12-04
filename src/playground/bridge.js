@@ -32,6 +32,16 @@ export function createBridge(app, ui) {
   }
   const flush = () => { for (const w of [...waiters]) { let ok = false; try { ok = w.pred(); } catch (err) { waiters.delete(w); w.rej(err); continue; } if (ok) { waiters.delete(w); w.res(); } } };
   app.hooks.add((phase) => { if (phase === 'post') flush(); });
+  // md.rpc imitates robotd: robot.enable runs homing → policy by itself, and a twist sent with
+  // robot.move lapses after 500 ms unless it is re-sent (deadman). robot.move() keeps it alive.
+  const rpcLink = { moveT: null, enable: false };
+  app.hooks.add((phase) => {
+    if (phase !== 'post') return;
+    const C = c();
+    if (rpcLink.enable && C.state === 'hold') { C.enablePolicy(); rpcLink.enable = false; }
+    else if (rpcLink.enable && C.state !== 'homing') rpcLink.enable = false;
+    if (rpcLink.moveT !== null && C.t - rpcLink.moveT > 0.5) { C.move(0, 0, 0); rpcLink.moveT = null; C.log?.('deadman: no robot.move for 500 ms → stop'); }
+  });
   (app.frameHooks ||= []).push(() => { if (!app.running || app.lockstep) flush(); });
 
   function begin() {
@@ -90,6 +100,7 @@ export function createBridge(app, ui) {
         case 'batt_i': out[k] = app.elec.packI; break;
         case 'soc': out[k] = app.elec.soc; break;
         case 'reward': out[k] = app.rewards.total / 0.02; break;
+        case 'fallen': out[k] = C.fallen ? 1 : 0; break;
         default: {
           let m;
           if ((m = k.match(/^contact:(left|right)$/))) { fc ||= E.footContacts(); out[k] = fc[m[1]] > 0 ? 1 : 0; break; }
@@ -209,8 +220,8 @@ export function createBridge(app, ui) {
       return C.state;
     },
     mode: () => c().state,
-    move(vx, vy, vyaw) { check(); c().move(vx, vy, vyaw); },
-    stop() { c().move(0, 0, 0); },
+    move(vx, vy, vyaw) { check(); rpcLink.moveT = null; c().move(vx, vy, vyaw); },
+    stop() { rpcLink.moveT = null; c().move(0, 0, 0); },
     head(a, b, y, r) { check(); c().head(a, b, y, r); },
     look(x, y, z) {
       check();
@@ -284,13 +295,20 @@ export function createBridge(app, ui) {
       const p = params || {};
       const ok = (result) => ({ jsonrpc: '2.0', id: 1, result });
       switch (method) {
-        case 'robot.init': case 'robot.enable': C.startButton(); return ok(C.state);
-        case 'robot.move': C.move(p.vx || 0, p.vy || 0, p.vyaw || 0); return ok('ok');
-        case 'robot.stop': C.move(0, 0, 0); return ok('ok');
-        case 'robot.head': C.head(p.neck_pitch || 0, p.head_pitch || 0, p.head_yaw || 0, p.head_roll || 0); return ok('ok');
+        case 'robot.init': C.startButton(); return ok(C.state);
+        case 'robot.enable':
+          if (p.on === false) { if (C.state === 'policy') C.startButton(); rpcLink.enable = false; }
+          else if (C.state === 'off') { C.startButton(); rpcLink.enable = true; }
+          else if (C.state === 'homing') rpcLink.enable = true;
+          else if (C.state !== 'policy') C.enablePolicy();
+          return ok(C.state);
+        // notifications on the real robot: no answer (null here), last writer wins
+        case 'robot.move': C.move(p.vx || 0, p.vy || 0, p.vyaw || 0); rpcLink.moveT = C.t; return ok(null);
+        case 'robot.stop': rpcLink.moveT = null; C.move(0, 0, 0); return ok('ok');
+        case 'robot.head': C.head(p.neck_pitch || 0, p.head_pitch || 0, p.head_yaw || 0, p.head_roll || 0); return ok(null);
         case 'robot.look': { const head = B.look(p.x ?? 0.5, p.y ?? 0, p.z ?? 0.1); return ok({ head }); }
-        case 'robot.pose': C.pose(p.z || 0, p.roll || 0, p.pitch || 0); return ok('ok');
-        case 'robot.mouth': C.setMouth(p.open ?? 0); return ok('ok');
+        case 'robot.pose': C.pose(p.z || 0, p.roll || 0, p.pitch || 0); return ok(null);
+        case 'robot.mouth': C.setMouth(p.open ?? 0); return ok(null);
         case 'robot.do': { const n = p.skill; if (app.emotions[n]) { app.playEmotion(n); return ok('emotion'); } return ok(C.do(n) ? 'started' : 'refused'); }
         case 'robot.relax': C.torqueOff(); return ok('ok');
         case 'robot.rest': C.rest(); return ok('ok');

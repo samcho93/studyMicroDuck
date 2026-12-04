@@ -4,6 +4,7 @@
     python -m microduck_real --tcp 127.0.0.1:9077 state
     python -m microduck_real --tcp 127.0.0.1:9077 monitor --hz 5
     python -m microduck_real --tcp 127.0.0.1:9077 rpc robot.do '{"skill": "roulade"}'
+    python -m microduck_real --ssh microduck@192.168.1.42 run playground_code.py
 """
 from __future__ import annotations
 
@@ -31,7 +32,27 @@ def main(argv=None):
     r = sub.add_parser("rpc", help="임의의 요청: rpc METHOD [JSON]")
     r.add_argument("method")
     r.add_argument("params", nargs="?", default="{}")
+    x = sub.add_parser("run", help="Playground 코드(.py, top-level await)를 그대로 실물에서 실행")
+    x.add_argument("file")
+    x.add_argument("args", nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
+
+    if a.cmd == "run":
+        from . import api
+        from .runner import run_file
+        api.connect(path=a.socket, tcp=a.tcp, ssh=a.ssh)
+        try:
+            run_file(a.file, a.args)
+            api.show()  # stops the robot, then shows any md.plot figures
+        except KeyboardInterrupt:
+            print("중단됨 (Ctrl+C): robot.stop 을 보냈습니다", file=sys.stderr)
+            return 130
+        except RpcError as e:
+            print("refused:", e, file=sys.stderr)
+            return 1
+        finally:
+            api.close()
+        return 0
 
     hz = a.hz if a.cmd == "monitor" else 10
     conn = Connection(path=a.socket, tcp=a.tcp, ssh=a.ssh, subscribe_hz=hz)

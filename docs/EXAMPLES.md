@@ -24,7 +24,7 @@
 | obstacle-avoid | 장애물 회피 | obstacles 장면, ToF 기반 회피 |
 | push-recovery | 외란 회복 실험 | push 크기별 낙상 통계 |
 | scenario-tour | 장면 순회 | 모든 장면에서 전진 테스트 |
-| rpc | JSON-RPC | md.rpc 로 실물과 같은 호출 |
+| rpc | JSON-RPC | md.rpc 로 실물과 같은 호출 (알림·데드맨) |
 | dr-test | 도메인 랜덤화 | domain_randomize 반복 시험 |
 | rl-obs | 관측 해부 | observation 61 분해 출력 |
 | rl-env | RL 환경 루프 | md.Env reset/step, 0 정책 |
@@ -32,3 +32,7 @@
 | rl-pd-policy | 손설계 정책 배포 | 자세 피드백 정책 md.deploy |
 | rl-random-search | 무작위 탐색 학습 | numpy 선형 정책 + head 태스크 |
 | rl-ppo | PPO 학습·배포 | md.train_ppo + 학습 곡선 + deploy_ppo |
+| real-hello | 실물 첫 연결 | 시뮬레이터·실물 공용 코드, try/finally 정지 |
+| real-head | 걷지 않는 첫 테스트 | robot.head 알림 재전송, robot.look |
+| real-safe-walk | 안전 감시 걷기 | 기울기·낙상 감시로 즉시 정지 |
+| real-deadman | 알림과 데드맨 | md.rpc robot.move 한 번 vs 0.1초마다 |
