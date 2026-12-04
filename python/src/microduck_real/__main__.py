@@ -12,10 +12,11 @@ import json
 import sys
 import time
 
-from .client import Connection, RpcError
+from .client import Connection, RpcError, safe_console
 
 
 def main(argv=None):
+    safe_console()
     ap = argparse.ArgumentParser(prog="microduck-real", description="실물 microDuck robotd 클라이언트 (비공식)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--ssh", help="user@로봇IP (ssh -L 터널을 직접 엽니다)")

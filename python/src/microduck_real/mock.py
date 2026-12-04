@@ -291,6 +291,8 @@ def main(argv=None):
     ap.add_argument("--unix", help="TCP 대신 이 경로의 Unix 소켓으로 열기")
     ap.add_argument("--homing", type=float, default=2.0, help="robot.enable 후 램프 시간(초)")
     a = ap.parse_args(argv)
+    from .client import safe_console
+    safe_console()
     srv = MockRobotd(port=a.port, host=a.host, path=a.unix, homing_s=a.homing)
     print(f"mock robotd listening on {srv.address}  (Ctrl+C 로 종료)")
     print(f"  python: md.connect({'path' if a.unix else 'tcp'}={srv.address!r})")

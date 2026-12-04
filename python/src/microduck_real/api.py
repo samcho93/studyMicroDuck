@@ -363,6 +363,8 @@ def plot(data, x="t", y=None, title=""):
     try:
         import matplotlib.pyplot as plt
     except ImportError:
+        from .client import safe_console
+        safe_console()
         print("[plot] matplotlib 이 없어 그래프 대신 요약을 출력합니다: pip install matplotlib")
         if isinstance(data, dict):
             for k, v in data.items():

@@ -42,6 +42,16 @@ class RpcError(Exception):
         super().__init__(f"{method}: {self.message} (code {self.code})")
 
 
+def safe_console() -> None:
+    """Keep Korean messages from crashing a console whose code page cannot encode them."""
+    import sys
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
