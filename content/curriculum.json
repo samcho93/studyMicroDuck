@@ -6,7 +6,8 @@
     { "no": "2", "title": "시뮬레이터 메뉴 완전 정복", "lessons": ["l06", "l07", "l08", "l09", "l10", "l11", "l12", "l13"] },
     { "no": "3", "title": "시뮬레이션의 원리", "lessons": ["l14", "l15", "l16"] },
     { "no": "4", "title": "Python Playground 프로그래밍", "lessons": ["l17", "l18", "l19", "l20"] },
-    { "no": "5", "title": "강화학습으로 배우는 동작과 자세", "lessons": ["l21", "l22", "l23", "l24", "l25", "l26", "l27"] }
+    { "no": "5", "title": "강화학습으로 배우는 동작과 자세", "lessons": ["l21", "l22", "l23", "l24", "l25", "l26", "l27"] },
+    { "no": "6", "title": "실물 microDuck 프로그래밍", "lessons": ["l28"] }
   ],
   "lessons": {
     "l01": { "title": "microDuck과 이 강좌 소개", "summary": "microDuck의 하드웨어 구성(서보 15개, IMU, ToF, 배터리)과 소프트웨어 스택, 강좌·시뮬레이터·Playground 사용 흐름을 소개합니다.", "duration": 30, "level": "입문" },
@@ -35,6 +36,7 @@
     "l24": { "title": "PPO 알고리즘", "summary": "정책 경사, 가치 함수, GAE, 클리핑, 엔트로피, KL 등 PPO의 구성 요소와 공식 학습 레시피를 설명합니다.", "duration": 60, "level": "고급" },
     "l25": { "title": "브라우저 PPO 학습과 배포", "summary": "강화학습 탭과 md.train_ppo()로 균형 정책을 직접 학습하고, 학습 곡선을 해석한 뒤 시뮬레이터에 배포합니다.", "duration": 60, "level": "고급" },
     "l26": { "title": "Python으로 정책 만들기: 탐색과 자세 학습", "summary": "Env API로 손설계 PD 정책, 무작위 탐색(random search), 머리 자세 추종 학습을 구현하고 배포합니다.", "duration": 70, "level": "고급" },
-    "l27": { "title": "sim2real과 캡스톤 미션", "summary": "도메인 랜덤화·지연·노이즈가 sim2real 간극을 줄이는 방법, ONNX 배포 흐름, 종합 캡스톤 미션을 다룹니다.", "duration": 60, "level": "고급" }
+    "l27": { "title": "sim2real과 캡스톤 미션", "summary": "도메인 랜덤화·지연·노이즈가 sim2real 간극을 줄이는 방법, ONNX 배포 흐름, 종합 캡스톤 미션을 다룹니다.", "duration": 60, "level": "고급" },
+    "l28": { "title": "실물 microDuck 프로그래밍: robotd JSON-RPC", "summary": "robotd 소켓에 붙는 Python 클라이언트, SSH 터널, 알림·요청·데드맨·상태 구독, 시뮬레이터 리허설과 실물 안전 절차를 다룹니다.", "duration": 60, "level": "중급" }
   }
 }
