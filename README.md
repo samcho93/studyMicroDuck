@@ -1,5 +1,7 @@
 # microDuck 강좌 (studyMicroDuck)
 
+<p align="center"><img src="src/site/img/microduck.png" alt="microDuck" width="180"><br><sub>시뮬레이터로 렌더링한 microDuck · 메시 CC BY-NC-SA 4.0 © Pollen Robotics</sub></p>
+
 Pollen Robotics의 오픈소스 이족 로봇 **microDuck**을 브라우저 안의 MuJoCo 시뮬레이터로 배우는 **비공식** 인터랙티브 강좌입니다.
 
 - **28개 레슨, 6부 구성**: 시작하기 → 시뮬레이터 메뉴 → 시뮬레이션 원리 → Python 프로그래밍 → 강화학습 → 실물 로봇 프로그래밍

@@ -1,5 +1,7 @@
 # microduck-real
 
+<p align="center"><img src="../src/site/img/microduck.png" alt="microDuck" width="180"><br><sub>시뮬레이터로 렌더링한 microDuck · 메시 CC BY-NC-SA 4.0 © Pollen Robotics</sub></p>
+
 실물 microDuck의 **robotd**(JSON-RPC 2.0, `/run/robotd.sock`)에 연결하는 비공식 Python 패키지입니다. 강좌 Playground와 **같은 이름**(`robot`, `sim`, `md.rpc`, `md.record` …)을 써서, Playground에서 연습한 코드를 거의 그대로 실물에 옮길 수 있게 합니다.
 
 > Pollen Robotics와 관련 없는 비공식 학습 도구입니다. 가짜 robotd(mock)로 테스트했고, **실물 로봇에서는 아직 검증하지 않았습니다.** 처음 실행할 때는 강좌 [28강](https://samcho93.github.io/studyMicroDuck/lessons/l28.html)의 안전 절차를 따르세요.
