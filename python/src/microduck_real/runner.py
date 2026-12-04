@@ -18,7 +18,9 @@ import sys
 def run_source(source: str, filename: str = "<playground>", argv=None) -> dict:
     """Execute Playground-style source; returns the script's globals."""
     import microduck_real
+    from .client import safe_console
 
+    safe_console()  # Playground code prints Korean; a cp1252 console must not crash it
     sys.modules.setdefault("microduck", microduck_real)  # `import microduck as md` → this package
     code = compile(source, filename, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT, dont_inherit=True)
     g = {"__name__": "__main__", "__file__": filename, "__builtins__": __builtins__}

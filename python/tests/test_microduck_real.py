@@ -186,7 +186,8 @@ class TestRunner(Base):
     @unittest.skipUnless(os.path.exists(EXAMPLES_JS), "course source not next to the package")
     def test_playground_real_examples(self):
         """Every Playground example in the '5. 실물 연결' group (and 'rpc') runs against robotd."""
-        src = open(EXAMPLES_JS, encoding="utf-8").read()
+        with open(EXAMPLES_JS, encoding="utf-8") as f:
+            src = f.read()
         found = re.findall(r"\{ id: '([a-z0-9-]+)', group: '(\w+)'.*?code: `(.*?)` \},", src, re.S)
         chosen = [(i, c) for i, g, c in found if g == "real" or i == "rpc"]
         self.assertGreaterEqual(len(chosen), 5)
