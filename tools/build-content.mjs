@@ -36,6 +36,7 @@ const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\p{L}\
 
 function lintPython(id, code) {
   if (!/import microduck|from microduck/.test(code)) warnings.push(`${id}: python run block without 'import microduck'`);
+  if (/\bmd\./.test(code.replace(/#.*$/gm, '')) && !/^\s*import microduck as md\b/m.test(code)) errors.push(`${id}: python run block uses md.* without 'import microduck as md'`);
   // Strings and comments are not calls: md.rpc("robot.health") names a robotd method.
   const bare = code.replace(/#.*$/gm, '').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""');
   for (const m of bare.matchAll(/\b(robot|sim|md)\.([A-Za-z_]+)/g)) {
