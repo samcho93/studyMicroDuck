@@ -224,3 +224,7 @@ code, pre, kbd { font-family: var(--mono); }
   .pg-sim { flex-basis: auto; height: 420px; }
   .pg-out { min-height: 300px; }
 }
+
+/* links from lessons into the simulator's 📖 technical-docs tab (tools/build-content.mjs docLinks) */
+a.doclink { text-decoration-style: dotted; text-underline-offset: 3px; }
+a.doclink::after { content: '↗'; font-size: .75em; margin-left: 1px; opacity: .7; }

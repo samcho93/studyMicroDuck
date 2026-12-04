@@ -76,6 +76,37 @@ function simBlock(id, raw) {
   return `<div class="simblock" data-opts="${esc(JSON.stringify(opts))}" style="--h:${opts.height || 540}px"><div class="simblock-cover">${DUCK('../', 'simblock-duck')}<button type="button" class="btn btn-primary simblock-go">▶ 여기서 시뮬레이터 실행</button><div class="simblock-note">${desc ? esc(desc) + ' · ' : ''}처음 한 번 약 30 MB를 내려받습니다. 한 페이지의 시뮬레이터 블록은 같은 로봇을 공유합니다.</div></div></div>`;
 }
 
+// Technical-doc references → links into the simulator's 📖 docs tab.
+// 「N. 제목」 (prefix of a chapter title) and "기술 문서 N장 / N.M절 / N.M" become links; code/pre/a are skipped.
+const DOC_CHAPTERS = [...readFileSync(resolve(ROOT, 'src/docs/content.js'), 'utf8').matchAll(/id: '([\w-]+)',\s*\n\s*title: '([^']+)'/g)]
+  .map(m => ({ id: m[1], title: m[2], n: m[2].match(/^(\d+)\./)[1] }));
+const DOC_H3 = new Set([...readFileSync(resolve(ROOT, 'src/docs/content.js'), 'utf8').matchAll(/<h3>(\d+\.\d+) /g)].map(m => m[1]));
+function docLinks(id, html, root) {
+  const href = (n, sec) => {
+    const ch = DOC_CHAPTERS.find(c => c.n === n);
+    if (!ch) { errors.push(`${id}: technical doc chapter ${n} does not exist`); return null; }
+    if (sec && !DOC_H3.has(sec)) errors.push(`${id}: technical doc section ${sec} does not exist`);
+    return `${root}simulator.html?tab=docs&amp;doc=${ch.id}${sec ? `&amp;sec=${sec}` : ''}`;
+  };
+  const a = (h, text) => h ? `<a class="doclink" href="${h}" target="_blank" rel="noopener" title="시뮬레이터 📖 기술 문서 탭에서 열기">${text}</a>` : text;
+  let skip = 0;
+  return html.split(/(<[^>]+>)/).map(part => {
+    if (part.startsWith('<')) {
+      const t = part.match(/^<(\/?)(pre|code|a)\b/);
+      if (t) skip += t[1] ? -1 : 1;
+      return part;
+    }
+    if (skip > 0) return part;
+    return part
+      .replace(/「(\d{1,2})\. ([^」]+)」/g, (m, n, title) => {
+        const ch = DOC_CHAPTERS.find(c => c.n === n);
+        if (!ch || !ch.title.startsWith(`${n}. ${title.replace(/&amp;/g, '&')}`)) return m; // not a doc chapter title
+        return a(href(n), m);
+      })
+      .replace(/기술 문서 (\d{1,2})(?:\.(\d{1,2}))?(장|절)?/g, (m, n, sub) => a(href(n, sub && `${n}.${sub}`), m));
+  }).join('');
+}
+
 function render(id, src, root) {
   const toc = [];
   const usedIds = new Set();
@@ -154,6 +185,7 @@ function render(id, src, root) {
   if (fence) errors.push(`${id}: unclosed code fence`);
 
   let html = marked.parse(out.join('\n'));
+  html = docLinks(id, html, root);
   html = html.replace(/(href|src)="~\//g, `$1="${root}`).replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
   for (const m of html.matchAll(/href="([^"#]*?lessons\/(l\d\d)\.html)/g)) if (!cur.lessons[m[2]]) errors.push(`${id}: link to unknown lesson ${m[2]}`);
   // required sections
