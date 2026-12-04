@@ -71,6 +71,42 @@ while sim.time() - t0 < 6:
 robot.head()                                   # 0으로 복귀
 print("끝")
 ` },
+  { id: 'mouth', group: 'basics', title: '입(부리) 열기', desc: 'robot.mouth(0~1)로 부리를 열고 닫습니다. 단계별 열기 → 빠른 딱딱 → 말하는 흉내 순서입니다. 시뮬레이터에서는 화면에만 보이고 물리에는 영향이 없습니다.', code: `import math
+import random
+from microduck import robot, sim
+
+# robot.mouth(x): 0 = 닫힘(-5°, 살짝 꽉 묾) … 1 = 활짝(30°).  각도 = -5° + 35° × x
+await robot.start()
+await sim.wait(0.5)
+
+# 1) 단계별로 열기
+for x in (0.25, 0.5, 0.75, 1.0):
+    robot.mouth(x)
+    print(f"mouth({x:.2f}) → 약 {-5 + 35 * x:.0f}°")
+    await sim.wait(0.6)
+robot.mouth(0)
+await sim.wait(0.6)
+
+# 2) 빠르게 딱딱 (0.15초 간격)
+for _ in range(6):
+    robot.mouth(1)
+    await sim.wait(0.15)
+    robot.mouth(0)
+    await sim.wait(0.15)
+
+# 3) 말하는 흉내: 음절마다 열림 정도를 무작위로, 머리도 살짝 끄덕
+random.seed(1)
+t0 = sim.time()
+while sim.time() - t0 < 3:
+    t = sim.time() - t0
+    robot.mouth(random.uniform(0.3, 1.0) if random.random() < 0.7 else 0)
+    robot.head(head_pitch=0.08 * math.sin(2 * math.pi * 2 * t))
+    await sim.wait(0.12)
+
+robot.mouth(0)
+robot.head()
+print("끝")
+` },
   { id: 'body-pose', group: 'basics', title: '몸통 높이·기울기', desc: 'robot.pose 로 몸통을 낮추고 기울입니다(정지 상태에서 velstand가 따라감).', code: `from microduck import robot, sim
 
 await robot.start()

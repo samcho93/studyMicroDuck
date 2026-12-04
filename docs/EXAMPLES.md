@@ -6,6 +6,7 @@
 | walk-square | 사각형 경로 주행 | 전진·회전 반복, 위치 출력 |
 | turn-in-place | 제자리 회전 | vyaw 명령과 측정 각속도 |
 | head-nod | 머리 끄덕이기 | robot.head + 사인파 |
+| mouth | 입(부리) 열기 | robot.mouth 단계·딱딱·말하기 흉내 |
 | body-pose | 몸통 높이·기울기 | robot.pose 스윕 |
 | look-at | 시선 추적 | robot.look 으로 원 궤적 바라보기 |
 | skills | 스킬 모음 | robot.do: kick, ground_pick, sit/stand |
