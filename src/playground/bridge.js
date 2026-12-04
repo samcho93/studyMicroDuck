@@ -1,6 +1,7 @@
 // JS side of the Playground's `microduck` Python module (src/playground/microduck.py).
 // Every function here works on the embedded simulator `app` (src/embed/ducksim.js). Values going to
 // Python are plain JSON-like objects (converted with .to_py() on the Python side).
+import { SITE_ROOT } from '../site/base.js';
 import { JOINTS, DEFAULT_POSE, PAD_LIMITS } from '../sim/constants.js';
 import { quatToEuler } from '../sim/engine.js';
 import { DuckEnv } from '../rl/env.js';
@@ -161,7 +162,7 @@ export function createBridge(app, ui) {
         else if (m.type === 'error') { clearInterval(stopIt); worker.terminate(); worker = null; reject(new Error(m.message)); }
       };
       worker.onerror = (err) => { clearInterval(stopIt); reject(new Error(err.message)); };
-      worker.postMessage({ type: 'start', base: new URL(import.meta.env.BASE_URL, location.href).href, opts: o });
+      worker.postMessage({ type: 'start', base: SITE_ROOT, opts: o });
     });
   }
 

@@ -1,12 +1,13 @@
 // Reinforcement-learning tab: live reward decomposition of the running policy, the official
 // training recipe, an in-browser PPO trainer (Web Worker) and custom ONNX / JSON policy deployment.
+import { SITE_ROOT } from '../site/base.js';
 import { h, Chart, select, slider } from './dom.js';
 import { REWARD_TERMS } from '../rl/rewards.js';
 import { TASKS } from '../rl/env.js';
 import { makeJsPolicy } from '../rl/ppo.js';
 
 export function buildRLPanel(app) {
-  const BASE = import.meta.env.BASE_URL;
+  const BASE = SITE_ROOT;
   const el = h('div');
   const r = app.rewards, c = app.ctl;
 

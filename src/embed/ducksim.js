@@ -9,6 +9,7 @@
 //   const app = await mountDuckSim(el, { panels: ['control', 'joints'], scenario: 'flat', height: 520 });
 //
 // The app object is the same one the full simulator uses (engine, ctl, elec, kin, viewer, rewards, ...).
+import { SITE_ROOT } from '../site/base.js';
 import './ducksim.css';
 import loadMujoco from '@mujoco/mujoco';
 import mujocoWasmUrl from '@mujoco/mujoco/mujoco.wasm?url';
@@ -42,7 +43,7 @@ export const PANEL_DEFS = [
 ];
 export const PANEL_IDS = PANEL_DEFS.map(d => d[0]);
 
-const BASE = import.meta.env.BASE_URL;
+const BASE = SITE_ROOT;
 const fetchBytes = (url) => fetch(url).then(r => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
 
 let bootPromise = null;
