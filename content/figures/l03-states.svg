@@ -1,0 +1,43 @@
+<svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+  <defs>
+    <marker id="l03a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker>
+  </defs>
+  <rect x="20" y="60" width="110" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="75" y="82" text-anchor="middle" fill="currentColor" font-weight="bold">off</text>
+  <text x="75" y="99" text-anchor="middle" fill="currentColor" font-size="11">토크 OFF</text>
+  <rect x="200" y="60" width="120" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="260" y="82" text-anchor="middle" fill="currentColor" font-weight="bold">homing</text>
+  <text x="260" y="99" text-anchor="middle" fill="currentColor" font-size="11">2 s 홈 램프</text>
+  <rect x="390" y="60" width="110" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="445" y="82" text-anchor="middle" fill="currentColor" font-weight="bold">hold</text>
+  <text x="445" y="99" text-anchor="middle" fill="currentColor" font-size="11">자세 유지</text>
+  <rect x="570" y="60" width="130" height="50" rx="10" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="635" y="82" text-anchor="middle" fill="var(--accent)" font-weight="bold">policy</text>
+  <text x="635" y="99" text-anchor="middle" fill="currentColor" font-size="11">ONNX 정책 구동</text>
+  <line x1="130" y1="78" x2="198" y2="78" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="164" y="70" text-anchor="middle" fill="currentColor" font-size="11">Start</text>
+  <line x1="320" y1="78" x2="388" y2="78" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="354" y="70" text-anchor="middle" fill="currentColor" font-size="11">램프 완료</text>
+  <line x1="500" y1="74" x2="568" y2="74" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="534" y="66" text-anchor="middle" fill="currentColor" font-size="11">Start</text>
+  <line x1="568" y1="96" x2="502" y2="96" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="534" y="112" text-anchor="middle" fill="currentColor" font-size="11">Start</text>
+  <path d="M260,110 C260,150 600,150 620,112" fill="none" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#l03a)"/>
+  <text x="440" y="150" text-anchor="middle" fill="currentColor" font-size="11">램프 중 Start → 바로 policy</text>
+  <rect x="560" y="230" width="150" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="635" y="252" text-anchor="middle" fill="currentColor" font-weight="bold">limp</text>
+  <text x="635" y="269" text-anchor="middle" fill="currentColor" font-size="11">게인 50, 이완 착지</text>
+  <line x1="650" y1="112" x2="650" y2="228" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="658" y="170" fill="currentColor" font-size="11">넘어짐 예측</text>
+  <rect x="330" y="230" width="170" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="415" y="252" text-anchor="middle" fill="currentColor" font-weight="bold">homing (복귀)</text>
+  <text x="415" y="269" text-anchor="middle" fill="currentColor" font-size="11">600 ms 램프, 게인 160</text>
+  <line x1="558" y1="255" x2="502" y2="255" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="530" y="246" text-anchor="middle" fill="currentColor" font-size="11">정지</text>
+  <path d="M500,240 C560,200 600,160 610,112" fill="none" stroke="currentColor" marker-end="url(#l03a)"/>
+  <text x="520" y="200" fill="currentColor" font-size="11">완료</text>
+  <rect x="20" y="230" width="150" height="50" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="95" y="252" text-anchor="middle" fill="currentColor" font-weight="bold">manual</text>
+  <text x="95" y="269" text-anchor="middle" fill="currentColor" font-size="11">관절 직접 제어</text>
+  <text x="20" y="320" fill="currentColor" font-size="11">어느 상태에서든: Torque OFF(Backspace) → off · Rest → 2 s 램프 후 off · Policy ON → policy · 수동 관절 모드 → manual</text>
+</svg>

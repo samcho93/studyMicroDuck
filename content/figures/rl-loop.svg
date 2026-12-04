@@ -1,0 +1,16 @@
+<svg viewBox="0 0 700 260" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13">
+  <defs><marker id="rlArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>
+  <rect x="40" y="70" width="200" height="110" rx="10" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <text x="140" y="105" text-anchor="middle" fill="var(--accent)" font-weight="bold">에이전트 (정책 π)</text>
+  <text x="140" y="130" text-anchor="middle" fill="currentColor">MLP / 선형 / 손설계</text>
+  <text x="140" y="152" text-anchor="middle" fill="currentColor" font-size="12">obs[61] → action[14]</text>
+  <rect x="460" y="70" width="200" height="110" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+  <text x="560" y="105" text-anchor="middle" fill="currentColor" font-weight="bold">환경 (DuckEnv)</text>
+  <text x="560" y="130" text-anchor="middle" fill="currentColor">MuJoCo + BAM M6</text>
+  <text x="560" y="152" text-anchor="middle" fill="currentColor" font-size="12">20 ms = 물리 5 ms × 4</text>
+  <path d="M240,95 C320,40 380,40 460,95" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#rlArr)"/>
+  <text x="350" y="42" text-anchor="middle" fill="currentColor">행동 aₜ (14) → 목표각 = home + 0.5·aₜ</text>
+  <path d="M460,155 C380,215 320,215 240,155" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#rlArr)"/>
+  <text x="350" y="222" text-anchor="middle" fill="currentColor">다음 관측 sₜ₊₁ (61), 보상 rₜ, 종료 done</text>
+  <text x="350" y="250" text-anchor="middle" fill="var(--accent)" font-size="12">목표: 기대 return E[Σ γᵏ rₜ₊ₖ] 최대화</text>
+</svg>

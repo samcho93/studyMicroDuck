@@ -1,0 +1,16 @@
+import '../site/site.css';
+import { mountDuckSim } from '../embed/ducksim.js';
+
+const host = document.getElementById('sim');
+const fit = () => host.clientHeight;
+const params = new URLSearchParams(location.search);
+const app = await mountDuckSim(host, {
+  height: fit(),
+  panels: 'all',
+  tab: params.get('tab') || 'control',
+  scenario: params.get('scene') || undefined,
+  variant: params.get('robot') || undefined,
+});
+app.keepRunning = true;
+addEventListener('resize', () => { app.root.style.height = fit() + 'px'; });
+app.root.focus({ preventScroll: true });

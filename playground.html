@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Playground · microDuck 강좌</title>
+<meta name="description" content="브라우저 Python(Pyodide)으로 내장 microDuck 시뮬레이터를 프로그래밍하는 Playground">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐍</text></svg>">
+<script>(function(){try{var t=localStorage.getItem('smd-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<script type="module" src="./src/playground/playground.js"></script>
+</head>
+<body class="tool-page pg-page">
+<main class="main" style="margin-left:0">
+<div class="tool-bar">
+<a class="btn btn-small" href="./index.html">← 강좌 홈</a>
+<h1>🐍 Python Playground</h1>
+<select id="exSel" class="pg-select" aria-label="예제 선택"></select>
+<button id="runBtn" class="btn btn-primary" disabled title="Ctrl+Enter">▶ 실행</button>
+<button id="stopBtn" class="btn" title="실행 중지 · 배포한 Python 정책 해제">■ 정지</button>
+<button id="shareBtn" class="btn btn-small" title="현재 코드를 담은 링크 복사">🔗 링크</button>
+<a class="btn btn-small" href="./lessons/l17.html">API 설명 (17강)</a>
+<span class="sp"></span>
+<span id="pgStatus" class="pg-status">준비 중…</span>
+</div>
+<div class="pg-grid">
+<section class="pg-left">
+<div class="pg-exinfo" id="exInfo"></div>
+<div class="pg-editor" id="editor"></div>
+</section>
+<section class="pg-right">
+<div class="pg-sim" id="sim"></div>
+<div class="pg-out">
+<div class="pg-out-head"><b>출력</b><span class="sp"></span><button id="clearBtn" class="btn btn-small">지우기</button></div>
+<div class="pg-console" id="out"></div>
+</div>
+</section>
+</div>
+</main>
+</body>
+</html>

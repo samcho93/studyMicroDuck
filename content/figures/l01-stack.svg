@@ -1,0 +1,36 @@
+<svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+  <defs>
+    <marker id="l01a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker>
+  </defs>
+  <text x="180" y="20" text-anchor="middle" fill="var(--accent)" font-weight="bold">학습 (PC · GPU)</text>
+  <text x="540" y="20" text-anchor="middle" fill="var(--accent)" font-weight="bold">실행 (로봇 · RK3566)</text>
+  <rect x="20" y="34" width="320" height="120" rx="8" fill="none" stroke="currentColor"/>
+  <text x="180" y="56" text-anchor="middle" fill="currentColor" font-weight="bold">microduck_rl</text>
+  <text x="180" y="76" text-anchor="middle" fill="currentColor">mjlab (MuJoCo Warp) + rsl_rl PPO</text>
+  <text x="180" y="96" text-anchor="middle" fill="currentColor">MJCF 모델 · BAM M6 서보 모델</text>
+  <text x="180" y="116" text-anchor="middle" fill="currentColor">도메인 랜덤화 · 보상 설계</text>
+  <text x="180" y="138" text-anchor="middle" fill="currentColor" font-size="11">scripts/export.py → ONNX</text>
+  <rect x="20" y="200" width="320" height="64" rx="8" fill="none" stroke="var(--accent)"/>
+  <text x="180" y="224" text-anchor="middle" fill="currentColor" font-weight="bold">microduck-policies (Hugging Face)</text>
+  <text x="180" y="244" text-anchor="middle" fill="currentColor" font-size="11">velstand · alpha_* · kick · roulade · roller …</text>
+  <line x1="180" y1="154" x2="180" y2="198" stroke="currentColor" marker-end="url(#l01a)"/>
+  <rect x="380" y="34" width="320" height="120" rx="8" fill="none" stroke="currentColor"/>
+  <text x="540" y="56" text-anchor="middle" fill="currentColor" font-weight="bold">microduck (Rust 데몬들)</text>
+  <text x="540" y="76" text-anchor="middle" fill="currentColor">robotd: 50 Hz 제어 루프 · 정책 · 안전</text>
+  <text x="540" y="96" text-anchor="middle" fill="currentColor">duck-control: 관측 · 넘어짐 · 모델 상수</text>
+  <text x="540" y="116" text-anchor="middle" fill="currentColor">padd · mediad · tofd · configd · updaterd …</text>
+  <text x="540" y="138" text-anchor="middle" fill="currentColor" font-size="11">Unix 소켓 위 JSON-RPC</text>
+  <line x1="340" y1="232" x2="540" y2="232" stroke="currentColor"/>
+  <line x1="540" y1="232" x2="540" y2="156" stroke="currentColor" marker-end="url(#l01a)"/>
+  <text x="440" y="226" text-anchor="middle" fill="currentColor" font-size="11">정책 설치</text>
+  <rect x="380" y="280" width="320" height="64" rx="8" fill="none" stroke="currentColor"/>
+  <text x="540" y="304" text-anchor="middle" fill="currentColor" font-weight="bold">하드웨어</text>
+  <text x="540" y="324" text-anchor="middle" fill="currentColor" font-size="11">XL330 ×15 · IMU(ID 200) · ToF · 카메라 · 2S 배터리</text>
+  <line x1="600" y1="154" x2="600" y2="278" stroke="currentColor" marker-end="url(#l01a)"/>
+  <text x="608" y="220" fill="currentColor" font-size="11">Dynamixel 버스</text>
+  <text x="608" y="234" fill="currentColor" font-size="11">1 Mbps</text>
+  <rect x="20" y="290" width="320" height="54" rx="8" fill="none" stroke="var(--accent)" stroke-dasharray="5 4"/>
+  <text x="180" y="312" text-anchor="middle" fill="var(--accent)" font-weight="bold">이 강좌의 웹 시뮬레이터</text>
+  <text x="180" y="330" text-anchor="middle" fill="currentColor" font-size="11">MuJoCo WASM + BAM(JS) + 공식 ONNX + robotd JS 포트</text>
+  <line x1="180" y1="264" x2="180" y2="288" stroke="currentColor" marker-end="url(#l01a)"/>
+</svg>

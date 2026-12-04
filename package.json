@@ -1,0 +1,27 @@
+{
+  "name": "study-microduck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "microDuck 인터랙티브 강좌 — 시뮬레이터 내장 레슨, Python Playground, 강화학습",
+  "type": "module",
+  "scripts": {
+    "content": "node tools/build-content.mjs",
+    "dev": "node tools/build-content.mjs && vite",
+    "build": "node tools/build-content.mjs && vite build",
+    "preview": "vite preview",
+    "check": "node tools/build-content.mjs --check"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@mujoco/mujoco": "^4.1.0",
+    "codemirror": "^6.0.2",
+    "onnxruntime-web": "^1.31.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "marked": "^18.4.0",
+    "vite": "^8.4.1"
+  }
+}

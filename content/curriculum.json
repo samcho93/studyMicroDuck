@@ -1,0 +1,40 @@
+{
+  "title": "microDuck",
+  "subtitle": "microDuck 이족 로봇 시뮬레이션·강화학습 강좌",
+  "parts": [
+    { "no": "1", "title": "시작하기: 로봇과 시뮬레이터", "lessons": ["l01", "l02", "l03", "l04", "l05"] },
+    { "no": "2", "title": "시뮬레이터 메뉴 완전 정복", "lessons": ["l06", "l07", "l08", "l09", "l10", "l11", "l12", "l13"] },
+    { "no": "3", "title": "시뮬레이션의 원리", "lessons": ["l14", "l15", "l16"] },
+    { "no": "4", "title": "Python Playground 프로그래밍", "lessons": ["l17", "l18", "l19", "l20"] },
+    { "no": "5", "title": "강화학습으로 배우는 동작과 자세", "lessons": ["l21", "l22", "l23", "l24", "l25", "l26", "l27"] }
+  ],
+  "lessons": {
+    "l01": { "title": "microDuck과 이 강좌 소개", "summary": "microDuck의 하드웨어 구성(서보 15개, IMU, ToF, 배터리)과 소프트웨어 스택, 강좌·시뮬레이터·Playground 사용 흐름을 소개합니다.", "duration": 30, "level": "입문" },
+    "l02": { "title": "시뮬레이터 화면 구성과 기본 조작", "summary": "상단 바(재생·1틱·리셋·속도·장면·로봇), 3D 뷰포트, HUD, 카메라·키보드·마우스 조작을 익힙니다.", "duration": 40, "level": "입문" },
+    "l03": { "title": "robotd 상태 머신과 Start 버튼", "summary": "토크 OFF → 홈 램프 → hold → policy, limp-fall과 자동 기립 등 실제 로봇과 같은 상태 전이를 시뮬레이터로 확인합니다.", "duration": 40, "level": "입문" },
+    "l04": { "title": "조작 탭: 보행·머리·몸통 명령", "summary": "가상 게임패드와 슬라이더로 속도·머리·몸통 자세 명령을 보내고, 명령 EMA와 속도 한계를 이해합니다.", "duration": 50, "level": "입문" },
+    "l05": { "title": "스킬과 감정 표현", "summary": "앉기·서기, ground pick, 킥, roulade 스킬 정책과 13가지 감정 키프레임 재생, 걷기 슬롯(velstand/alpha) 전환을 다룹니다.", "duration": 45, "level": "입문" },
+    "l06": { "title": "시나리오 탭: 지형과 로봇 변형", "summary": "평지·요철·경사·계단·빙판·축구·장애물·지진·시소 9개 장면과 6개 로봇 변형(충돌 모델, 백래시, 롤러)을 비교합니다.", "duration": 45, "level": "초급" },
+    "l07": { "title": "외란과 도메인 랜덤화", "summary": "push·힘 외란, 중력·하중·마찰 조절, 학습 레시피와 같은 도메인 랜덤화로 정책의 강건성을 시험합니다.", "duration": 50, "level": "초급" },
+    "l08": { "title": "관절·기구학 탭 ①: 서보 상태와 수동 관절 제어", "summary": "14개 관절 + 입 서보의 각도·속도·토크·온도를 읽고, manual 모드에서 goal position을 직접 보내 봅니다.", "duration": 50, "level": "초급" },
+    "l09": { "title": "관절·기구학 탭 ②: FK·IK·시선·ToF", "summary": "순기구학으로 발 위치를 계산하고, DLS 다리 IK와 머리 look-at IK, 8×8 ToF 거리 센서를 실습합니다.", "duration": 60, "level": "중급" },
+    "l10": { "title": "회로·버스 탭 ①: 배터리와 전류", "summary": "2S LiPo 배터리의 OCV·내부저항·SOC, 서보 전류·발열 모델과 전압 강하가 걸음에 미치는 영향을 봅니다.", "duration": 45, "level": "초급" },
+    "l11": { "title": "회로·버스 탭 ②: Dynamixel Protocol 2.0", "summary": "sync write / fast sync read 패킷 구조와 CRC16, 1 Mbps 버스 타이밍으로 50 Hz 제어 루프의 시간 예산을 계산합니다.", "duration": 50, "level": "중급" },
+    "l12": { "title": "텔레메트리 탭: 그래프 읽기와 기록", "summary": "명령 대 실제 속도, 자세, 관절 응답, gait diagram, obs/action 실시간 표시와 CSV 기록을 해석합니다.", "duration": 45, "level": "초급" },
+    "l13": { "title": "스크립트 탭과 JSON-RPC 콘솔", "summary": "시뮬레이터 내장 JavaScript 스크립트 API와 robotd JSON-RPC 메서드를 콘솔에서 호출해 봅니다.", "duration": 45, "level": "초급" },
+    "l14": { "title": "MuJoCo 물리와 MJCF 모델", "summary": "MuJoCo의 물리 스텝, 접촉, MJCF 구조(body·joint·geom·site·sensor)와 브라우저 WASM 실행 구조를 이해합니다.", "duration": 50, "level": "중급" },
+    "l15": { "title": "BAM M6 서보 모델", "summary": "XL330 서보의 전압·역기전력·마찰·백래시를 모델링한 BAM M6와 이상적 PD 모델의 차이를 실험으로 비교합니다.", "duration": 50, "level": "중급" },
+    "l16": { "title": "robotd 50 Hz 제어 루프", "summary": "센서 읽기 → 관측 구성 → 정책 추론 → 액션 스케일·저역통과 → 목표각 전송까지 한 틱의 흐름과 지연을 분석합니다.", "duration": 55, "level": "중급" },
+    "l17": { "title": "Playground 시작하기: microduck API", "summary": "브라우저 Python(Pyodide) 환경, async/await, robot·sim·md 객체로 첫 프로그램을 작성합니다.", "duration": 45, "level": "초급" },
+    "l18": { "title": "센서와 상태 읽기, 그래프 그리기", "summary": "robot.state(), md.record(), md.plot()으로 IMU·속도·관절·배터리 데이터를 기록하고 분석합니다.", "duration": 50, "level": "초급" },
+    "l19": { "title": "동작 시퀀스와 안무 프로그래밍", "summary": "이동·회전·스킬·감정·머리 움직임을 시간 순서로 엮어 경로 주행과 공연 안무를 만듭니다.", "duration": 55, "level": "초급" },
+    "l20": { "title": "자세·시선 제어와 피드백", "summary": "몸통 pose, look-at, ToF 거리, 자세 피드백(P 제어)으로 기울기 보정·물체 추적·장애물 회피를 구현합니다.", "duration": 60, "level": "중급" },
+    "l21": { "title": "강화학습 기초: 에이전트·환경·보상", "summary": "MDP, 정책, 보상, return, 에피소드 개념을 microDuck 균형 잡기 예제로 이해합니다.", "duration": 50, "level": "중급" },
+    "l22": { "title": "관측 61차원과 행동 14차원", "summary": "공식 정책의 입력(gyro·gravity·관절·이전 액션·명령)과 출력(홈 자세 기준 목표각)을 실제 값으로 해부합니다.", "duration": 50, "level": "중급" },
+    "l23": { "title": "보상 설계: Velocity 태스크 보상항", "summary": "속도 추종·upright·pose·air-time·slip·action rate 보상항을 실시간 분해로 보고, 보상 설계가 자세와 걸음새를 만드는 원리를 익힙니다.", "duration": 60, "level": "중급" },
+    "l24": { "title": "PPO 알고리즘", "summary": "정책 경사, 가치 함수, GAE, 클리핑, 엔트로피, KL 등 PPO의 구성 요소와 공식 학습 레시피를 설명합니다.", "duration": 60, "level": "고급" },
+    "l25": { "title": "브라우저 PPO 학습과 배포", "summary": "강화학습 탭과 md.train_ppo()로 균형 정책을 직접 학습하고, 학습 곡선을 해석한 뒤 시뮬레이터에 배포합니다.", "duration": 60, "level": "고급" },
+    "l26": { "title": "Python으로 정책 만들기: 탐색과 자세 학습", "summary": "Env API로 손설계 PD 정책, 무작위 탐색(random search), 머리 자세 추종 학습을 구현하고 배포합니다.", "duration": 70, "level": "고급" },
+    "l27": { "title": "sim2real과 캡스톤 미션", "summary": "도메인 랜덤화·지연·노이즈가 sim2real 간극을 줄이는 방법, ONNX 배포 흐름, 종합 캡스톤 미션을 다룹니다.", "duration": 60, "level": "고급" }
+  }
+}

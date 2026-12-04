@@ -1,0 +1,28 @@
+<svg viewBox="0 0 700 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12">
+  <text x="10" y="20" fill="currentColor" font-weight="bold">obs[61] (1칸 = 1차원, 폭은 비례)</text>
+  <g stroke="currentColor" fill="none">
+    <rect x="10" y="35" width="30" height="40"/>
+    <rect x="40" y="35" width="30" height="40"/>
+    <rect x="70" y="35" width="140" height="40" stroke="var(--accent)"/>
+    <rect x="210" y="35" width="140" height="40"/>
+    <rect x="350" y="35" width="140" height="40" stroke="var(--accent)"/>
+    <rect x="490" y="35" width="130" height="40"/>
+  </g>
+  <g fill="currentColor" text-anchor="middle">
+    <text x="25" y="60">ω</text>
+    <text x="55" y="60">g</text>
+    <text x="140" y="60">q − home (14)</text>
+    <text x="280" y="60">q̇ (14)</text>
+    <text x="420" y="60">이전 action (14)</text>
+    <text x="555" y="60">command (13)</text>
+    <text x="10" y="92" text-anchor="start">0</text>
+    <text x="40" y="92">3</text>
+    <text x="70" y="92">6</text>
+    <text x="210" y="92">20</text>
+    <text x="350" y="92">34</text>
+    <text x="490" y="92">48</text>
+    <text x="620" y="92">61</text>
+  </g>
+  <text x="10" y="125" fill="currentColor">command 13 = [vx, vy, ωz] · [neck_pitch, head_pitch, head_yaw, head_roll] · [body x, y, z, roll, pitch, yaw]</text>
+  <text x="10" y="150" fill="currentColor">action[14] → target = home + scale · action  (관절 순서: 왼다리 0–4 · 목/머리 5–8 · 오른다리 9–13)</text>
+</svg>
